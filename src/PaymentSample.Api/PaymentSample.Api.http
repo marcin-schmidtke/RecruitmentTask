@@ -1,0 +1,61 @@
+# PayU notifications on the demo data. Run the requests in order on a fresh database.
+# Each body is signed with PayU:SecondKey from appsettings.Development.json: the OpenPayu-Signature value is
+# md5(body + second key). The signature covers the exact bytes, so a changed body needs a new signature.
+
+@host = http://localhost:5091
+
+### 1. Completed PayU order -> 200; the obligation is settled (payment Settled, PaymentSettled in the outbox)
+POST {{host}}/payments/payu/notifications
+Content-Type: application/json
+OpenPayu-Signature: sender=checkout;signature=8eb33397a52b87dc96cdcf5c2323e8c5;algorithm=MD5;content=DOCUMENT
+
+{"order":{"orderId":"PAYUDEMO1001","extOrderId":"33333333-3333-4333-8333-333333333301","currencyCode":"PLN","totalAmount":"5000","status":"COMPLETED"}}
+
+### 2. The same notification again, as PayU repeats it -> 200; nothing new is recorded
+POST {{host}}/payments/payu/notifications
+Content-Type: application/json
+OpenPayu-Signature: sender=checkout;signature=8eb33397a52b87dc96cdcf5c2323e8c5;algorithm=MD5;content=DOCUMENT
+
+{"order":{"orderId":"PAYUDEMO1001","extOrderId":"33333333-3333-4333-8333-333333333301","currencyCode":"PLN","totalAmount":"5000","status":"COMPLETED"}}
+
+### 3. The order paid again with the second attempt -> 200; payment Overpayment, a pending refund, ExecuteRefund
+POST {{host}}/payments/payu/notifications
+Content-Type: application/json
+OpenPayu-Signature: sender=checkout;signature=9ac22ee79f8b7678151ff0db4acf6737;algorithm=MD5;content=DOCUMENT
+
+{"order":{"orderId":"PAYUDEMO2001","extOrderId":"33333333-3333-4333-8333-333333333302","currencyCode":"PLN","totalAmount":"5000","status":"COMPLETED"}}
+
+### 4. An order that is not completed yet -> 200; nothing to settle
+POST {{host}}/payments/payu/notifications
+Content-Type: application/json
+OpenPayu-Signature: sender=checkout;signature=3074c219c747e940d3d8a208c073853e;algorithm=MD5;content=DOCUMENT
+
+{"order":{"orderId":"PAYUDEMO3001","extOrderId":"33333333-3333-4333-8333-333333333301","currencyCode":"PLN","totalAmount":"5000","status":"PENDING"}}
+
+### 5. A recorded PayU order with another amount -> 200; logged as a warning, the recorded payment is unchanged
+POST {{host}}/payments/payu/notifications
+Content-Type: application/json
+OpenPayu-Signature: sender=checkout;signature=cf2d7ac737dea34cabda9074473eab27;algorithm=MD5;content=DOCUMENT
+
+{"order":{"orderId":"PAYUDEMO1001","extOrderId":"33333333-3333-4333-8333-333333333301","currencyCode":"PLN","totalAmount":"4000","status":"COMPLETED"}}
+
+### 6. Another PayU order with the extOrderId of the paid first attempt -> 200; logged as a warning, nothing recorded
+POST {{host}}/payments/payu/notifications
+Content-Type: application/json
+OpenPayu-Signature: sender=checkout;signature=937bf26aad06db5e8f909d515fee5e08;algorithm=MD5;content=DOCUMENT
+
+{"order":{"orderId":"PAYUDEMO5001","extOrderId":"33333333-3333-4333-8333-333333333301","currencyCode":"PLN","totalAmount":"5000","status":"COMPLETED"}}
+
+### 7. An unknown attempt id -> 200; logged as a warning, nothing recorded
+POST {{host}}/payments/payu/notifications
+Content-Type: application/json
+OpenPayu-Signature: sender=checkout;signature=70f6325b34532ebe6a2c059d173d1a1a;algorithm=MD5;content=DOCUMENT
+
+{"order":{"orderId":"PAYUDEMO4001","extOrderId":"33333333-3333-4333-8333-333333333399","currencyCode":"PLN","totalAmount":"5000","status":"COMPLETED"}}
+
+### 8. The body of request 1 with another amount but the signature of request 1 -> 200; logged as a warning, nothing recorded
+POST {{host}}/payments/payu/notifications
+Content-Type: application/json
+OpenPayu-Signature: sender=checkout;signature=8eb33397a52b87dc96cdcf5c2323e8c5;algorithm=MD5;content=DOCUMENT
+
+{"order":{"orderId":"PAYUDEMO1001","extOrderId":"33333333-3333-4333-8333-333333333301","currencyCode":"PLN","totalAmount":"1","status":"COMPLETED"}}

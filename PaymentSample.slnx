@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PaymentSample.Api/PaymentSample.Api.csproj" />
+    <Project Path="src/PaymentSample.Core.Payments/PaymentSample.Core.Payments.csproj" />
+    <Project Path="src/PaymentSample.Database/PaymentSample.Database.csproj" />
+    <Project Path="src/PaymentSample.Infrastructure.Payments/PaymentSample.Infrastructure.Payments.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PaymentSample.IntegrationTests/PaymentSample.IntegrationTests.csproj" />
+    <Project Path="tests/PaymentSample.UnitTests/PaymentSample.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="database.json" />
+    <File Path="docker-compose.yml" />
+  </Folder>
+</Solution>

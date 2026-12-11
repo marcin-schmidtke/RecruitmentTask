@@ -1,0 +1,22 @@
+name: payment-sample
+
+services:
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: payment_sample
+      POSTGRES_USER: payment_sample_demo
+      POSTGRES_PASSWORD: payment_sample_demo_password
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - payment-sample-postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payment_sample_demo -d payment_sample"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  payment-sample-postgres:
